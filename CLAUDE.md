@@ -1,0 +1,92 @@
+# Partie-Analyse – Hinweise für Claude Code
+
+Schach-App von Jonathan (Chess.com: `jonathan_carlsen1`). Er analysiert damit seine eigenen Partien:
+erst selbst denken und jeden Zug kommentieren, dann Stockfish fragen, am Ende Lektionen festhalten.
+Live: https://obamaslastname69.github.io/schach/ (GitHub Pages, Branch `main`, Ordner `/`).
+
+Antworte Jonathan auf Deutsch, locker und knapp. Die ganze Oberfläche ist Deutsch und duzt.
+
+## Oberste Regel: Alles wird gespeichert
+Jonathan will, dass **nichts verloren geht**. Jede neue Funktion legt ihre Daten im Partie-Objekt
+(`games[id]`) oder in den Einstellungen (`P`) ab, damit sie lokal gespeichert und über Google Drive
+abgeglichen werden. Flüchtige Zustände (`S`) nur für Dinge, die man jederzeit neu berechnen kann.
+
+## Aufbau
+Kein Build-Schritt, kein Framework. GitHub Pages liefert die Dateien direkt aus.
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | Markup, eingebettete Figuren-SVGs (Cburnett), Leitfaden-Template |
+| `app.css` | Alle Styles. Farben nur über die Tokens in `:root` (`light-dark()`), Dark Mode über `html[data-th]` |
+| `app.js` | Die ganze App in einem Block `{ … }` (klassisches Script, kein Modul) |
+| `config.js` | `window.SCHACH_CLIENT_ID` – Google-OAuth-Client, derselbe wie beim Planer |
+| `vendor/chess.js` | chess.js 0.10.3 (globale `Chess`) |
+| `vendor/stockfish/` | Stockfish 19 Lite (WASM, ein Thread) + asm.js-Notlösung |
+| `sw.js` | Offline-Cache. **Bei jeder Änderung an App-Dateien `VERSION` hochzählen.** |
+| `manifest.webmanifest`, `icon*` | Installierbar als App |
+
+### Wichtige Teile in `app.js`
+- **Zustand:** `S` (aktuelle Partie, Stellung `S.i`, Variante `S.v = {base, moves, k}`, Engine `S.eng`),
+  `games` (alle Partien), `P` (Einstellungen), `dirty` (ungespeicherte Partien).
+- **Speichern:** `IDB` (IndexedDB `schach`, Stores `games` und `kv`), `Store`, `markDirty(g)` →
+  `saveGame(g)` (setzt `g.updated`), `quietSave(g)` (speichert ohne `updated` zu ändern – für
+  abgeleitete Daten wie letzte Stellung und Engine-Zeilen), `savePrefs()` (setzt `P.pu`).
+- **Google Drive:** `Sync` – Datei `schach-daten.json` im versteckten `appDataFolder`.
+  Abgleich je Partie nach `updated` (neuer gewinnt), gelöschte Partien als Grabsteine in `tomb`,
+  Einstellungen nach `P.pu`. `mergeRemote()` / `applyMerge()`. Der Planer nutzt im selben
+  `appDataFolder` die Datei `planer-daten.json` – **die niemals anfassen.**
+  Ein Google-Zugang gilt 1 Stunde; danach zeigt der Drive-Knopf „Drive verbinden“ und ein Tipp genügt.
+- **Engine:** `Eng` (Web Worker, UCI). `runLive()` für die Live-Analyse (MultiPV 3),
+  `runFull()` für die ganze Partie, danach Nachprüfung der kritischen Züge mit mehr Tiefe.
+  Bewertung wie Lichess über Gewinnchance (`classify`, `klass`, `accuracy`).
+- **Import:** `loadOnline()` holt Monatsarchive direkt von Chess.com (JSON, inkl. Chess.com-Genauigkeit)
+  oder Lichess (PGN). Danach `handleText()` → Auswahl-Dialog (`PK`) → `pgnToGame()`.
+  Datei-Import `handleFile()` (PGN oder Chess.com-JSON), Backup `bkSave`/`bkLoad`.
+- **Oberfläche:** `renderLib()`/`gameRow()` (Partienliste), `update()` → `renderBoard()`,
+  `renderEngine()`, `renderEvalBar()`, `renderMoves()`; Optionen über `O()`/`on(k)`.
+
+### Datenmodell einer Partie
+```
+id, created, updated, manual, start (FEN oder null), me ('w'|'b'|'')
+headers { Event, Site, Date, White, Black, Result, WhiteElo, BlackElo, TimeControl, ECO, Opening,
+          Termination, Link, StartTime, EndTime, UTCTime }
+sans [SAN…], clk [Sekunden je Halbzug]
+notes { ply: { th (Gedanke), an (Analyse), tags [], sym ('!','?'…), crit (Wendepunkt) } }
+phase 1|2|3, fz { op, mg, eg, why, les [3], task } (Fazit)
+ana { e [Bewertung je Stellung], d, v, at }   (Engine-Analyse der ganzen Partie)
+cc { w, b }                                   (Genauigkeit laut Chess.com)
+draw { ply: ['Ge2e4','Rd4'] }                 (Pfeile/Kreise, Lichess-Format)
+vdraw { fen: [...] }                          (Pfeile in Varianten)
+vars { ply: ['e2e4 e7e5', …] }                (ausprobierte Varianten ab dieser Stellung, UCI)
+el { ply: { d, l: [{ e, pv }] } }             (gespeicherte Engine-Zeilen)
+ply                                           (zuletzt angesehene Stellung)
+```
+
+## Regeln für Änderungen
+- **Design (Impeccable-Regeln):** Textkontrast mindestens 4,5:1 in hell und dunkel, keine
+  Emoji/Unicode-Zeichen als Icons (eigene SVGs), keine einseitigen Farbbalken, keine
+  Kennzahl-Kacheln, ruhige Bewegung (nur das Gleiten der Figuren), „weniger Bewegung“ respektieren.
+  Neue Farben als Token in `:root`, nicht hart im Code.
+- **Chess.com:** Keine Brettfarben, Figuren, Sounds oder Bewertungssymbole von Chess.com übernehmen.
+  API-Anfragen nacheinander, nicht parallel.
+- **Geheimnisse:** Nichts Geheimes in dieses öffentliche Repo. Die Client-ID ist öffentlich und okay.
+- Keine Abhängigkeiten von CDNs außer Google Fonts und der Google-Anmeldung (`accounts.google.com/gsi/client`).
+
+## Testen
+```
+python3 -m http.server 8790        # im Repo-Ordner
+python3 tests/e2e.py               # Playwright; Google Drive und Chess.com werden darin nachgestellt
+```
+Vor jedem Push: Test laufen lassen, in der Konsole keine Fehler, `sw.js`-VERSION erhöht.
+
+## Offene Punkte (Jonathans Wünsche)
+1. **Dauerhafte Google-Anmeldung** wie im Planer (Cloudflare-Worker tauscht den Erneuerungsschlüssel,
+   siehe Planer-Repo `push-worker/`). Bis dahin läuft der Zugang nach 1 Stunde ab.
+2. **Schnellsuche mit Cmd+K / Strg+K** über alle Partien (Gegner, Eröffnung, Datum) und Befehle.
+3. **Meldungen** stapeln sich, bleiben beim Drüberfahren stehen und verdecken nie die Zug-Buttons.
+4. **Handy:** Kommentar als Bottom-Sheet über dem Brett, damit man beim Schreiben die Stellung sieht.
+5. **PGN-Export mit Varianten** (`vars` als Klammer-Varianten ausgeben).
+6. **Coach** (Claude erklärt Fehler) ist vorerst entfernt. Später über den Cloudflare-Worker mit
+   eigenem API-Schlüssel – der Schlüssel darf nie in dieses Repo.
+7. Wenn die Drive-Datei groß wird (viele Partien mit Analyse): auf mehrere Dateien aufteilen.
+8. `app.js` bei Gelegenheit in ES-Module aufteilen (Speicher, Engine, Import, Brett, Oberfläche).
