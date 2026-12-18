@@ -3,7 +3,7 @@
 Eigene Schachpartien analysieren: erst selbst nachdenken und kommentieren, dann Stockfish fragen,
 am Ende Lektionen festhalten.
 
-**App:** https://obamaslastname69.github.io/schach/
+**App:** https://obamaslastname69.github.io/Schach/
 
 - Partien direkt von Chess.com oder Lichess laden, oder als PGN einfügen
 - Kommentar zu jedem Zug, Symbole, Themen, Wendepunkte, Pfeile und Kreise

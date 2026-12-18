@@ -2,7 +2,7 @@
 
 Schach-App von Jonathan (Chess.com: `jonathan_carlsen1`). Er analysiert damit seine eigenen Partien:
 erst selbst denken und jeden Zug kommentieren, dann Stockfish fragen, am Ende Lektionen festhalten.
-Live: https://obamaslastname69.github.io/schach/ (GitHub Pages, Branch `main`, Ordner `/`).
+Live: https://obamaslastname69.github.io/Schach/ (GitHub Pages, Branch `main`, Ordner `/`).
 
 Antworte Jonathan auf Deutsch, locker und knapp. Die ganze Oberfläche ist Deutsch und duzt.
 
