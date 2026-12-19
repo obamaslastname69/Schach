@@ -20,6 +20,7 @@ Kein Build-Schritt, kein Framework. GitHub Pages liefert die Dateien direkt aus.
 | `app.css` | Alle Styles. Farben nur über die Tokens in `:root` (`light-dark()`), Dark Mode über `html[data-th]` |
 | `app.js` | Die ganze App in einem Block `{ … }` (klassisches Script, kein Modul) |
 | `config.js` | `window.SCHACH_CLIENT_ID` – Google-OAuth-Client, derselbe wie beim Planer |
+| `eroeffnungen.js` | `window.THEORIE` – Stellungen für die Stufe „Theorie“. Erzeugt mit `tests/theorie-bauen.html` (dort stehen die Zugfolgen), nicht von Hand ändern |
 | `vendor/chess.js` | chess.js 0.10.3 (globale `Chess`) |
 | `vendor/stockfish/` | Stockfish 19 Lite (WASM, ein Thread) + asm.js-Notlösung |
 | `sw.js` | Offline-Cache. **Bei jeder Änderung an App-Dateien `VERSION` hochzählen.** |
@@ -38,7 +39,14 @@ Kein Build-Schritt, kein Framework. GitHub Pages liefert die Dateien direkt aus.
   Ein Google-Zugang gilt 1 Stunde; danach zeigt der Drive-Knopf „Drive verbinden“ und ein Tipp genügt.
 - **Engine:** `Eng` (Web Worker, UCI). `runLive()` für die Live-Analyse (MultiPV 3),
   `runFull()` für die ganze Partie, danach Nachprüfung der kritischen Züge mit mehr Tiefe.
-  Bewertung wie Lichess über Gewinnchance (`classify`, `klass`, `accuracy`).
+  Genauigkeit wie Lichess über Gewinnchance (`accuracy`).
+- **Zugbewertung:** Stufen wie bei Chess.com in `KL` (Namen, Farbe, Erklärung), eigene Symbole in `MARK`/`KI`.
+  `classify()` misst nur den Verlust an Gewinnchance (Grenzen 2/5/10/20 Prozentpunkte), `rate()` macht daraus
+  Theorie, einziger Zug, brillant (Figurenopfer), großartig (zweitbester Zug ≥ 10 Punkte schlechter) und verpasst.
+  `klass(k)` = Stufe des k-ten Partiezugs, `varRate(j)` = Stufe in der offenen Variante, `curMove()` = gezeigter Zug.
+  Für Varianten und nicht analysierte Partien kommen die Bewertungen aus `EV` (nur im Arbeitsspeicher); fehlende
+  Stellungen rechnen `runLive()` (kurz, vorab) und `fillRate()` (gründlicher, im Leerlauf) nach.
+  In Schritt 1 bleibt alles verborgen (`engineVisible()`).
 - **Import:** `loadOnline()` holt Monatsarchive direkt von Chess.com (JSON, inkl. Chess.com-Genauigkeit)
   oder Lichess (PGN). Danach `handleText()` → Auswahl-Dialog (`PK`) → `pgnToGame()`.
   Datei-Import `handleFile()` (PGN oder Chess.com-JSON), Backup `bkSave`/`bkLoad`.
@@ -53,7 +61,8 @@ headers { Event, Site, Date, White, Black, Result, WhiteElo, BlackElo, TimeContr
 sans [SAN…], clk [Sekunden je Halbzug]
 notes { ply: { th (Gedanke), an (Analyse), tags [], sym ('!','?'…), crit (Wendepunkt) } }
 phase 1|2|3, fz { op, mg, eg, why, les [3], task } (Fazit)
-ana { e [Bewertung je Stellung], d, v, at }   (Engine-Analyse der ganzen Partie)
+ana { e [Bewertung je Stellung], d, v, s, at } (Engine-Analyse der ganzen Partie; e[i] = { cp|m, b, p, s },
+                                              e[i].s = zweitbester Zug, ana.s = Suche nach starken Zügen erledigt)
 cc { w, b }                                   (Genauigkeit laut Chess.com)
 draw { ply: ['Ge2e4','Rd4'] }                 (Pfeile/Kreise, Lichess-Format)
 vdraw { fen: [...] }                          (Pfeile in Varianten)

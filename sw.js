@@ -2,8 +2,8 @@
    bei fehlender Verbindung aus dem Cache. Die Engine-Dateien sind groß und ändern sich
    selten – die kommen zuerst aus dem Cache.
    Bei jeder Änderung an App-Dateien VERSION hochzählen. */
-const VERSION = 'schach-v1';
-const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'config.js', 'vendor/chess.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
+const VERSION = 'schach-v2';
+const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'eroeffnungen.js', 'config.js', 'vendor/chess.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
 const ENGINE = /\/vendor\/stockfish\//;
 
 self.addEventListener('install', (e) => {
