@@ -19,6 +19,7 @@ Kein Build-Schritt, kein Framework. GitHub Pages liefert die Dateien direkt aus.
 | `index.html` | Markup, eingebettete Figuren-SVGs (Cburnett), Leitfaden-Template |
 | `app.css` | Alle Styles. Farben nur über die Tokens in `:root` (`light-dark()`), Dark Mode über `html[data-th]` |
 | `app.js` | Die ganze App in einem Block `{ … }` (klassisches Script, kein Modul) |
+| `coach.js` | `Coach` – reine Logik ohne Oberfläche: Taktikmotive, Erklärsätze, Muster über viele Partien, Rätsel, Wochenplan. Wird vor `app.js` geladen |
 | `config.js` | `window.SCHACH_CLIENT_ID` – Google-OAuth-Client, derselbe wie beim Planer |
 | `eroeffnungen.js` | `window.THEORIE` – Stellungen für die Stufe „Theorie“. Erzeugt mit `tests/theorie-bauen.html` (dort stehen die Zugfolgen), nicht von Hand ändern |
 | `vendor/chess.js` | chess.js 0.10.3 (globale `Chess`) |
@@ -47,6 +48,15 @@ Kein Build-Schritt, kein Framework. GitHub Pages liefert die Dateien direkt aus.
   Für Varianten und nicht analysierte Partien kommen die Bewertungen aus `EV` (nur im Arbeitsspeicher); fehlende
   Stellungen rechnen `runLive()` (kurz, vorab) und `fillRate()` (gründlicher, im Leerlauf) nach.
   In Schritt 1 bleibt alles verborgen (`engineVisible()`).
+- **Erklärungen:** `explain()`/`renderWhy()` (Option `why`) sagen, was nach einem Fehler passiert, `askThreat()` = „Was droht?“
+  (Stellung mit vertauschtem Zugrecht). Ein Motiv steht nur da, wenn die Engine-Variante Materialgewinn oder Matt
+  bestätigt – **nie eine Begründung erfinden**, sonst nur die stärkste Antwort nennen.
+- **Training** (Ansicht `tr`, Zustand `TR`): `renderTraining()` → `renderBatch()`, `renderReport()`, `renderPz()`.
+  `runBatch()` analysiert alle offenen Partien nacheinander (`runFull(depth, g0)`), jede wird sofort gespeichert,
+  Verlassen der Ansicht bricht ab. `prepPuzzles()` sucht danach im Hintergrund Rätsel aus eigenen Fehlern.
+  Unter 50 Partien immer als „erste Anzeichen“ kennzeichnen. Vorbild: GrandMind Lite und Chess Explainer (MIT).
+- **Claude fragen:** `claudeAsk()` öffnet `claude.ai/new?q=…` mit fertiger Frage und kopiert sie. Es gehen nur Züge,
+  Bewertungen, Wertungszahl und die eigene Notiz mit, keine Spielernamen (Ausnahme: eigener Chess.com-Name im Training).
 - **Import:** `loadOnline()` holt Monatsarchive direkt von Chess.com (JSON, inkl. Chess.com-Genauigkeit)
   oder Lichess (PGN). Danach `handleText()` → Auswahl-Dialog (`PK`) → `pgnToGame()`.
   Datei-Import `handleFile()` (PGN oder Chess.com-JSON), Backup `bkSave`/`bkLoad`.
@@ -63,6 +73,8 @@ notes { ply: { th (Gedanke), an (Analyse), tags [], sym ('!','?'…), crit (Wend
 phase 1|2|3, fz { op, mg, eg, why, les [3], task } (Fazit)
 ana { e [Bewertung je Stellung], d, v, s, at } (Engine-Analyse der ganzen Partie; e[i] = { cp|m, b, p, s },
                                               e[i].s = zweitbester Zug, ana.s = Suche nach starken Zügen erledigt)
+pz { ply: { t, a [Züge], p, w, r } }           (Rätsel aus eigenen Fehlern: t = mate|win|def|x (ungeeignet),
+                                              r = Wiederholung { b, n, ok, t, due }; bei geänderten Zügen löschen)
 cc { w, b }                                   (Genauigkeit laut Chess.com)
 draw { ply: ['Ge2e4','Rd4'] }                 (Pfeile/Kreise, Lichess-Format)
 vdraw { fen: [...] }                          (Pfeile in Varianten)
@@ -70,6 +82,7 @@ vars { ply: ['e2e4 e7e5', …] }                (ausprobierte Varianten ab diese
 el { ply: { d, l: [{ e, pv }] } }             (gespeicherte Engine-Zeilen)
 ply                                           (zuletzt angesehene Stellung)
 ```
+Einstellungen `P`: `P.plan { s, d [7 Haken], t [7 Einträge] }` (Wochenplan), `P.trtc` (Bedenkzeit-Filter im Training).
 
 ## Regeln für Änderungen
 - **Design (Impeccable-Regeln):** Textkontrast mindestens 4,5:1 in hell und dunkel, keine
@@ -95,7 +108,7 @@ Vor jedem Push: Test laufen lassen, in der Konsole keine Fehler, `sw.js`-VERSION
 3. **Meldungen** stapeln sich, bleiben beim Drüberfahren stehen und verdecken nie die Zug-Buttons.
 4. **Handy:** Kommentar als Bottom-Sheet über dem Brett, damit man beim Schreiben die Stellung sieht.
 5. **PGN-Export mit Varianten** (`vars` als Klammer-Varianten ausgeben).
-6. **Coach** (Claude erklärt Fehler) ist vorerst entfernt. Später über den Cloudflare-Worker mit
+6. **Claude direkt in der App** (statt über den Knopf „Claude fragen“): ginge über den Cloudflare-Worker mit
    eigenem API-Schlüssel – der Schlüssel darf nie in dieses Repo.
 7. Wenn die Drive-Datei groß wird (viele Partien mit Analyse): auf mehrere Dateien aufteilen.
 8. `app.js` bei Gelegenheit in ES-Module aufteilen (Speicher, Engine, Import, Brett, Oberfläche).
