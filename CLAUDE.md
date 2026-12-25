@@ -16,7 +16,7 @@ Kein Build-Schritt, kein Framework. GitHub Pages liefert die Dateien direkt aus.
 
 | Datei | Inhalt |
 |---|---|
-| `index.html` | Markup, eingebettete Figuren-SVGs (Cburnett), Leitfaden-Template |
+| `index.html` | Markup, eingebettete Figuren-SVGs (eigene Zeichnung, `p-wk` … `p-bp`), Leitfaden-Template |
 | `app.css` | Alle Styles. Farben nur über die Tokens in `:root` (`light-dark()`), Dark Mode über `html[data-th]` |
 | `app.js` | Die ganze App in einem Block `{ … }` (klassisches Script, kein Modul) |
 | `kern.js` | Gemeinsamer Kern ohne Oberfläche und Zustand: Notation, Bewertung (`classify`, `wp`), Abtausch, `Eng`, Brett zeichnen, `zugCode()`/`zugLesen()`. Wird vor `coach.js` geladen, auch von der Coach-Seite benutzt |
@@ -104,8 +104,13 @@ Training und Import; fehlt er, gilt `rapid`, denn Jonathan will nur Schnellschac
 ## Regeln für Änderungen
 - **Design (Impeccable-Regeln):** Textkontrast mindestens 4,5:1 in hell und dunkel, keine
   Emoji/Unicode-Zeichen als Icons (eigene SVGs), keine einseitigen Farbbalken, keine
-  Kennzahl-Kacheln, ruhige Bewegung (nur das Gleiten der Figuren), „weniger Bewegung“ respektieren.
+  Kennzahl-Kacheln, ruhige Bewegung (nur das Gleiten der Figuren und die Sonne), „weniger Bewegung“ respektieren.
   Neue Farben als Token in `:root`, nicht hart im Code.
+- **Sonnen-Look (vom Nutzer ausgesucht):** eine auffällige Idee – die Sonne –, sonst Ruhe. Figuren flach (zwei Farben und
+  Kontur, kein Verlauf, kein Schatten), höchstens drei Viertel der Feldhöhe, breiter Stand, großer Kopf, das Pferd ohne Gesicht. Schrift Outfit. `sonne()` in `app.js`
+  setzt `--w` (deine Gewinnchance, hebt die Sonne) und `html[data-z]` (`tag`/`nacht`, schaltet über `color-scheme` alle Farben);
+  `satz()` schreibt den Satz darunter. In Schritt 1 und bei ausgeschalteter Bewertung bleibt sie neutral und verrät nichts.
+  In Listen steht sie still am Horizont, im Rätsel geht sie beim Lösen auf.
 - **Chess.com:** Keine Brettfarben, Figuren, Sounds oder Bewertungssymbole von Chess.com übernehmen.
   API-Anfragen nacheinander, nicht parallel.
 - **Geheimnisse:** Nichts Geheimes in dieses öffentliche Repo. Die Client-ID ist öffentlich und okay.
