@@ -329,6 +329,7 @@ html[data-view=ana] body{background:var(--land)}
 .ana .pl,.ana .nav{--mut:var(--lmut)}.ana .pl .you{border-color:currentColor}
 .libhead{position:relative;padding-bottom:34px;margin-bottom:34px}.libhead h1{font-size:38px;font-weight:500}.libhead::before{bottom:0}
 .libhead::after{content:'';position:absolute;right:6%;bottom:0;width:180px;height:90px;border-radius:90px 90px 0 0;background:var(--rise);z-index:-1}
+.side .vsaved{margin-top:12px}
 /* Rätsel im Vollbild: Die Sonne geht unten rechts auf, wenn du richtig löst */
 @media(min-width:900px){.pz.voll::after{content:'';position:fixed;right:7vw;bottom:0;width:230px;height:230px;border-radius:50%;background:var(--sun);z-index:-1;transform:translateY(calc(100% - var(--w)*.55%));transition:transform 1s cubic-bezier(.3,.8,.3,1)}}
 @media(min-width:960px){.scol .side{border-radius:20px 20px 0 0;margin-bottom:-14px}}
