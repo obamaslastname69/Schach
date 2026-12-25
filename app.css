@@ -268,6 +268,7 @@ a.btn[aria-disabled=true]{opacity:.5}
 .gl{margin:0;padding-left:20px}.gl li{margin-bottom:10px}
 .toast{animation:fadeUp .2s ease-out;position:fixed;left:50%;bottom:22px;margin-left:-0px;translate:-50% 0;background:var(--ink);color:var(--sf);padding:11px 16px;border-radius:10px;font-size:14px;z-index:95;max-width:calc(100% - 32px)}
 .pkf{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}
+.pkf:empty{display:none}#libTc{margin:0 0 12px}
 .pkf button{border:1px solid var(--line);background:var(--sf);border-radius:999px;padding:6px 12px;font-size:13.5px;min-height:38px;font-weight:500}
 .pkf button[aria-pressed=true]{background:var(--pri);color:var(--onp);border-color:transparent}
 .pkl{display:grid;gap:2px;max-height:min(50vh,460px);overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px}

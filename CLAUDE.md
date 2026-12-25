@@ -19,8 +19,10 @@ Kein Build-Schritt, kein Framework. GitHub Pages liefert die Dateien direkt aus.
 | `index.html` | Markup, eingebettete Figuren-SVGs (Cburnett), Leitfaden-Template |
 | `app.css` | Alle Styles. Farben nur über die Tokens in `:root` (`light-dark()`), Dark Mode über `html[data-th]` |
 | `app.js` | Die ganze App in einem Block `{ … }` (klassisches Script, kein Modul) |
+| `kern.js` | Gemeinsamer Kern ohne Oberfläche und Zustand: Notation, Bewertung (`classify`, `wp`), Abtausch, `Eng`, Brett zeichnen, `zugCode()`/`zugLesen()`. Wird vor `coach.js` geladen, auch von der Coach-Seite benutzt |
+| `claude-coach/` | Der Schach-Coach, eine eigene Seite in Claude (siehe unten). Gehört nicht zur App auf GitHub Pages |
 | `coach.js` | `Coach` – reine Logik ohne Oberfläche: Taktikmotive, Erklärsätze, Muster über viele Partien, Rätsel, Wochenplan. Wird vor `app.js` geladen |
-| `config.js` | `window.SCHACH_CLIENT_ID` – Google-OAuth-Client, derselbe wie beim Planer |
+| `config.js` | `window.SCHACH_CLIENT_ID` – Google-OAuth-Client, derselbe wie beim Planer; `window.SCHACH_COACH` – Adresse der Coach-Seite (leer = Rückfall auf `claudeAsk()`) |
 | `eroeffnungen.js` | `window.THEORIE` – Stellungen für die Stufe „Theorie“. Erzeugt mit `tests/theorie-bauen.html` (dort stehen die Zugfolgen), nicht von Hand ändern |
 | `vendor/chess.js` | chess.js 0.10.3 (globale `Chess`) |
 | `vendor/stockfish/` | Stockfish 19 Lite (WASM, ein Thread) + asm.js-Notlösung |
@@ -56,13 +58,26 @@ Kein Build-Schritt, kein Framework. GitHub Pages liefert die Dateien direkt aus.
   Verlassen der Ansicht bricht ab. `prepPuzzles()` sucht danach im Hintergrund Rätsel aus eigenen Fehlern.
   Offene Rätsel füllen den ganzen Bildschirm (`pzVoll()`). Prüft ein Rätsel einen Zug, wartet die Partie-Analyse (`evalPos()`).
   Unter 50 Partien immer als „erste Anzeichen“ kennzeichnen. Vorbild: GrandMind Lite und Chess Explainer (MIT).
-- **Claude fragen:** `claudeAsk()` öffnet `claude.ai/new?q=…` mit fertiger Frage und kopiert sie. Es gehen nur Züge,
+- **Coach fragen:** `askMove()`/`coachOpen()` öffnen die Coach-Seite mit dem Zug als `zugCode()` hinter dem `#` (nur Züge, Farbe,
+  Wertungszahl) und legen denselben Code in die Zwischenablage, falls Claude den Teil nach dem `#` nicht durchreicht.
+- **Claude fragen** (ganze Partie, Training): `claudeAsk()` öffnet `claude.ai/new?q=…` mit fertiger Frage und kopiert sie. Es gehen nur Züge,
   Bewertungen, Wertungszahl und die eigene Notiz mit, keine Spielernamen (Ausnahme: eigener Chess.com-Name im Training).
 - **Import:** `loadOnline()` holt Monatsarchive direkt von Chess.com (JSON, inkl. Chess.com-Genauigkeit)
   oder Lichess (PGN). Danach `handleText()` → Auswahl-Dialog (`PK`) → `pgnToGame()`.
   Datei-Import `handleFile()` (PGN oder Chess.com-JSON), Backup `bkSave`/`bkLoad`.
 - **Oberfläche:** `renderLib()`/`gameRow()` (Partienliste), `update()` → `renderBoard()`,
   `renderEngine()`, `renderEvalBar()`, `renderMoves()`; Optionen über `O()`/`on(k)`.
+
+### Der Schach-Coach (`claude-coach/`)
+Ein Claude-Artifact (Slug `b8f6eb04-74a4-4cf2-8f5a-8e2c970462c6`, privat), weil nur dort Claude ohne API-Schlüssel antwortet;
+der Verbrauch läuft über Jonathans Claude-Abo. `seite.js` sammelt mit Stockfish im Browser die Fakten (`fakten()`), schickt sie mit
+`sample` an Claude und zeigt die Antwort. Züge schreibt Claude als `[[vor|…]]`, `[[nach|…]]` oder `[[droht|…]]`; die Seite spielt jede
+Folge nach (`pruefe()`), macht sie anklickbar und lässt Claude unmögliche einmal korrigieren. Mit `stellung_pruefen` kann Claude
+selbst Stockfish fragen. Erklärungen liegen in der Artifact-Datenbank (`zuege/<id>`, nur Eigentümer), die letzten Merksätze gehen in
+den nächsten Prompt. Ohne Stockfish gibt es keine Erklärung.
+**Ändern:** `sh claude-coach/bauen.sh ZIEL` stellt alle Dateien zusammen, dann den Ordner als neue Version desselben Artifacts
+veröffentlichen (Capabilities: `sample`, `db` mit Regel `zuege` owner/owner, `ui` claims `all`). Ändert sich `kern.js`, `coach.js`
+oder `app.css`, die Seite ebenfalls neu veröffentlichen.
 
 ### Datenmodell einer Partie
 ```
@@ -83,7 +98,8 @@ vars { ply: ['e2e4 e7e5', …] }                (ausprobierte Varianten ab diese
 el { ply: { d, l: [{ e, pv }] } }             (gespeicherte Engine-Zeilen)
 ply                                           (zuletzt angesehene Stellung)
 ```
-Einstellungen `P`: `P.plan { s, d [7 Haken], t [7 Einträge] }` (Wochenplan), `P.trtc` (Bedenkzeit-Filter im Training).
+Einstellungen `P`: `P.plan { s, d [7 Haken], t [7 Einträge] }` (Wochenplan), `P.tcf` (Bedenkzeit-Filter für Liste, Muster,
+Training und Import; fehlt er, gilt `rapid`, denn Jonathan will nur Schnellschach; `''` = alle).
 
 ## Regeln für Änderungen
 - **Design (Impeccable-Regeln):** Textkontrast mindestens 4,5:1 in hell und dunkel, keine
@@ -109,7 +125,7 @@ Vor jedem Push: Test laufen lassen, in der Konsole keine Fehler, `sw.js`-VERSION
 3. **Meldungen** stapeln sich, bleiben beim Drüberfahren stehen und verdecken nie die Zug-Buttons.
 4. **Handy:** Kommentar als Bottom-Sheet über dem Brett, damit man beim Schreiben die Stellung sieht.
 5. **PGN-Export mit Varianten** (`vars` als Klammer-Varianten ausgeben).
-6. **Claude direkt in der App** (statt über den Knopf „Claude fragen“): ginge über den Cloudflare-Worker mit
+6. **Claude direkt in der App** (statt auf der eigenen Coach-Seite): ginge über den Cloudflare-Worker mit
    eigenem API-Schlüssel – der Schlüssel darf nie in dieses Repo.
 7. Wenn die Drive-Datei groß wird (viele Partien mit Analyse): auf mehrere Dateien aufteilen.
 8. `app.js` bei Gelegenheit in ES-Module aufteilen (Speicher, Engine, Import, Brett, Oberfläche).

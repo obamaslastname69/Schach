@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schach-Coach</title>
+<meta name="claude:search" content="Schachtrainer zum Nachfragen: Zug am Brett zeigen, Partie oder Stellung einfügen und sich in einfachen Worten erklären lassen, warum ein Zug gut oder schlecht war. Großes grünes Schachbrett links, Gespräch rechts, Zugfolgen in den Antworten lassen sich anklicken und laufen am Brett ab. Stockfish prüft jeden Zug. Ähnlich einem Chess Coach oder Game Review.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="seite.css">
+</head>
+<body class="cs">
+<claude-header class="ck"><span class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#p-wn"/></svg>Schach-Coach</span><button class="btn sm" id="neu" hidden>Andere Partie</button></claude-header>
+<main class="cm">
+  <section class="cb" aria-label="Brett">
+    <div class="bin"><div class="board" id="brett"></div><svg class="arrows" id="pfeile" viewBox="0 0 8 8" aria-hidden="true"></svg></div>
+    <div class="cn">
+      <button class="nb" id="nA" aria-label="Zum Anfang"><svg viewBox="0 0 24 24"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button>
+      <button class="nb" id="nZ" aria-label="Zug zurück"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="wo" id="wo" aria-live="polite"></div>
+      <button class="nb" id="nV" aria-label="Zug vor"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="nb" id="nE" aria-label="Zum Ende"><svg viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M16 6v12"/></svg></button>
+      <button class="nb" id="dreh" aria-label="Brett drehen"><svg viewBox="0 0 24 24"><path d="M8 19V5M4.500 8.500L8 5l3.500 3.500M16 5v14M12.500 15.500L16 19l3.500-3.500"/></svg></button>
+    </div>
+  </section>
+  <section class="cr" aria-label="Gespräch">
+    <div class="cv" id="rolle">
+      <div id="start">
+        <h1>Welchen Zug verstehst du nicht?</h1>
+        <p>Zeig ihn mir am Brett, oder füg deine Partie ein. Ich lasse Stockfish nachrechnen und erkläre dir in einfachen Worten, was dahintersteckt.</p>
+        <label for="ein">Partie (PGN), Stellung (FEN) oder Zug aus deiner Schach-App</label>
+        <textarea id="ein" rows="4" placeholder="1. e4 e5 2. Nf3 Nc6 …"></textarea>
+        <div class="row"><button class="btn" id="laden">Ans Brett stellen</button></div>
+        <p class="msg" id="einMsg" aria-live="polite"></p>
+        <p class="msg" id="stand" aria-live="polite">Stockfish startet …</p>
+        <div id="liste"></div>
+      </div>
+      <div id="karte"></div>
+      <div id="faden" aria-live="polite"></div>
+    </div>
+    <form class="cf" id="fuss">
+      <div class="row" id="vor"></div>
+      <label class="vh" for="frage">Deine Frage</label>
+      <textarea id="frage" rows="2" placeholder="Was verstehst du daran nicht? Kannst du auch leer lassen."></textarea>
+      <button class="btn pri" id="los" type="submit">Erklär mir diesen Zug</button>
+    </form>
+  </section>
+</main>
+<!--FIGUREN-->
+<script src="vendor/chess.js"></script>
+<script src="eroeffnungen.js"></script>
+<script src="kern.js"></script>
+<script src="coach.js"></script>
+<script src="seite.js"></script>
+</body>
+</html>

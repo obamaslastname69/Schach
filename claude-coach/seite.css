@@ -1,0 +1,22 @@
+/* Coach-Seite. Farben, Brett und Knöpfe kommen aus app.css. */
+.cs{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.ck{--claude-height:52px;--claude-background:var(--sf);--claude-color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 20px;min-height:52px;background:var(--sf);border-bottom:1px solid var(--line)}
+.cm{--b:min(100dvh - 136px,100vw - 470px);display:grid;grid-template-columns:var(--b) minmax(360px,620px);gap:28px;justify-content:center;padding:12px 20px;min-height:0}
+.cn{display:flex;align-items:center;gap:6px;margin-top:8px}.wo{flex:1;text-align:center;font-weight:600;font-size:15px;line-height:1.3}.wo button{margin-left:8px}
+.cr{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.cv{overflow-y:auto;padding:4px 4px 16px;overscroll-behavior:contain}
+#start h1{font-size:30px;line-height:1.1;text-wrap:balance;margin:6px 0 12px}#start label{display:block;font-weight:600;font-size:14px;margin:20px 0 6px}#start .row{margin-top:10px}
+#liste h2{font-size:17px;margin:26px 0 6px}.alt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.alt>button:first-child{text-align:left;background:none;border:0;padding:12px 0;min-height:44px}.alt b{display:block;font-weight:600}.alt span{display:block;color:var(--mut);font-size:14px;line-height:1.45}.alt>button:first-child:hover b{text-decoration:underline}
+#karte h2{font-size:24px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 6px}#karte p{margin:0 0 6px;color:var(--mut)}
+.strip{display:flex;flex-wrap:wrap;gap:2px 4px;max-height:92px;overflow-y:auto;margin:10px 0 4px;font-size:14px}.strip button{border:0;background:none;border-radius:6px;padding:4px 6px;min-height:30px}.strip button:hover{background:var(--soft)}.strip button[aria-current=true]{background:var(--pri);color:var(--onp);font-weight:600}.strip i{font-style:normal;color:var(--mut);align-self:center;padding-left:4px}
+.ich{margin:20px 0 10px auto;width:fit-content;max-width:85%;background:var(--soft);border-radius:14px;padding:9px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.er{font-size:16.5px;line-height:1.6;margin:10px 0 6px}.er p{margin:0 0 12px}.er .merke{background:light-dark(#e4eee5,#26382e);border-radius:10px;padding:11px 14px;font-weight:500}
+.er .zl{display:inline;border:1px solid var(--bd);background:var(--sf);border-radius:7px;padding:2px 7px;font-weight:600;line-height:1.75;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-align:left}.er .zl:hover{background:var(--soft);border-color:var(--mut)}.er .zl[aria-pressed=true]{background:var(--pri);color:var(--onp);border-color:transparent}
+.warte{color:var(--mut);display:flex;align-items:center;gap:10px;margin:14px 0}.warte::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--bd);border-top-color:var(--pri);animation:spin 1s linear infinite}
+.cf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;border-top:1px solid var(--line);padding:12px 4px 4px;background:var(--bg)}.cf #vor{grid-column:1/-1}.cf #vor:empty{display:none}.cf textarea{resize:none}.cf .pri{max-width:210px}
+@media(max-width:900px),(max-aspect-ratio:1/1){
+ .cs{height:auto;display:block}.ck{padding:2px 12px;min-height:46px}.cm{--b:min(100vw - 24px,40dvh);display:block;padding:0 12px}
+ .cb{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0}.cb .bin{width:var(--b);margin:0 auto}.cn .nb{min-width:42px}
+ .cr{display:block}.cv{overflow:visible;padding:8px 0 16px}.cf{position:sticky;bottom:0;z-index:21;padding:10px 0 max(10px,env(safe-area-inset-bottom))}#start h1{font-size:26px}
+ .cf #vor{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}.cf #vor .btn{flex:none}.cf textarea{height:46px}.strip button{min-height:38px;padding:4px 9px}}
