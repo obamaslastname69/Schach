@@ -104,7 +104,7 @@ Training und Import; fehlt er, gilt `rapid`, denn Jonathan will nur Schnellschac
 ## Regeln für Änderungen
 - **Design (Impeccable-Regeln):** Textkontrast mindestens 4,5:1 in hell und dunkel, keine
   Emoji/Unicode-Zeichen als Icons (eigene SVGs), keine einseitigen Farbbalken, keine
-  Kennzahl-Kacheln, ruhige Bewegung (nur das Gleiten der Figuren und die Sonne), „weniger Bewegung“ respektieren.
+  Kennzahl-Kacheln, Bewegung nur bei den Figuren (lebendig wie auf großen Schachseiten, überall über `setzeBrett`/`Hand` in `kern.js`) und bei der Sonne, „weniger Bewegung“ respektieren.
   Neue Farben als Token in `:root`, nicht hart im Code.
 - **Sonnen-Look (vom Nutzer ausgesucht):** eine auffällige Idee – die Sonne –, sonst Ruhe. Figuren flach (zwei Farben und
   Kontur, kein Verlauf, kein Schatten), gut 80 % der Feldhöhe (kleiner fand er zu klein, feldfüllend zu riesig), Proportionen wie in klassischen

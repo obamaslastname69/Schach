@@ -147,6 +147,8 @@ a.btn[aria-disabled=true]{opacity:.5}
 .promo{position:absolute;inset:0;background:rgb(29 18 56/.6);display:flex;align-items:center;justify-content:center;gap:10px;z-index:6;flex-wrap:wrap;padding:10px}
 .promo button{width:min(22%,90px);aspect-ratio:1;border-radius:14px;border:0;background:var(--sl);position:relative}
 .dragp{position:fixed;left:0;top:0;pointer-events:none;z-index:80}.dragp .pc{position:static}
+.board .sq:has(.pc){cursor:grab}.greift,.greift *{cursor:grabbing!important}.sq.sel .pc{scale:1.06}
+.sq.ziel::after{content:'';position:absolute;inset:0;border:clamp(3px,.4vw,5px) solid rgb(42 29 77/.42);z-index:3;pointer-events:none}.sq.ziel.tipp::after{inset:-45%;border:0;z-index:1;border-radius:50%;background:rgb(42 29 77/.22)}
 .pl{display:flex;align-items:center;gap:8px;height:38px;padding-left:20px;font-size:14px}
 .pl .k{width:11px;height:11px;border-radius:50%;border:1px solid #858b87;flex:none}.pl .k.w{background:#fff}.pl .k.b{background:#1b1e1c}
 .pl b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl .elo{color:var(--mut)}

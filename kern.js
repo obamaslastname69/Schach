@@ -65,6 +65,55 @@ function kingSq(fen,col){const B=expand(fen),k=col==='w'?'K':'k';for(let r=0;r<8
 function sqXY(sq,fl){const f=sq.charCodeAt(0)-97,r=+sq[1]-1;return [(fl?7-f:f)+.5,(fl?r:7-r)+.5];}
 function arrowPath(a,b,big,fl){const[x1,y1]=sqXY(a,fl),[x2,y2]=sqXY(b,fl);const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,sw=big?.105:.085,hw=big?.27:.23,hl=big?.4:.36;const sx=x1+ux*.28,sy=y1+uy*.28,bx=x2-ux*hl,by=y2-uy*hl;const P=[[sx+nx*sw,sy+ny*sw],[bx+nx*sw,by+ny*sw],[bx+nx*hw,by+ny*hw],[x2,y2],[bx-nx*hw,by-ny*hw],[bx-nx*sw,by-ny*sw],[sx-nx*sw,sy-ny*sw]];return 'M'+P.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join('L')+'Z';}
 
+/* ---------- Bewegung am Brett ----------
+   setzeBrett() zeichnet eine Stellung und vergleicht sie mit der vorigen auf demselben Brett: Was woanders steht, gleitet dorthin,
+   Geschlagenes weicht erst beim Auftreffen, ein Bauer verwandelt sich erst auf der letzten Reihe. Wird mittendrin neu gezeichnet
+   (Engine-Meldung, Auswahl), läuft die Bewegung an derselben Stelle weiter. Neue Partie oder neues Rätsel: vorher el._brett=null. */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function felder(st){const m={};expand(st).forEach((r,y)=>r.forEach((ch,x)=>{if(ch)m['abcdefgh'[x]+(8-y)]=ch;}));return m;}
+function brettWechsel(a,b){const A=felder(a),B=felder(b),weg=[],neu=[],zug=[],P=[],ab=(s,t)=>{const[x,y]=sqXY(s),[u,v]=sqXY(t);return Math.hypot(x-u,y-v);},bauer=ch=>/p/i.test(ch);
+ for(const s in A)if(A[s]!==B[s])weg.push({s,ch:A[s]});for(const s in B)if(A[s]!==B[s])neu.push({s,ch:B[s]});
+ for(const w of weg)for(const n of neu)if(w.ch===n.ch)P.push({d:ab(w.s,n.s),w,n});
+ P.sort((x,y)=>x.d-y.d);for(const{d,w,n}of P)if(!w.z&&!n.z){w.z=n.z=1;zug.push({von:w.s,nach:n.s,d});}
+ for(const n of neu)if(!n.z){const w=weg.find(w=>!w.z&&pkey(w.ch)[0]===pkey(n.ch)[0]&&bauer(w.ch)!==bauer(n.ch)&&Math.abs(w.s[1]-n.s[1])===1&&Math.abs(w.s.charCodeAt(0)-n.s.charCodeAt(0))<2&&/[18]/.test(bauer(w.ch)?n.s[1]:w.s[1]));if(w){w.z=n.z=1;zug.push({von:w.s,nach:n.s,d:ab(w.s,n.s),als:bauer(w.ch)?w.ch:''});}}
+ return{zug,weg:weg.filter(x=>!x.z),neu:neu.filter(x=>!x.z)};}
+function setzeBrett(el,fen,flip,o){o=o||{};const st=fen.split(' ')[0],t=performance.now(),gl=o.gl?o.gl.sq+o.gl.h:'';let z=el._brett;
+ if(Hand.d&&Hand.d.bd===el&&z&&z.st!==st)Hand.weg();
+ el.innerHTML=squaresHTML(fen,flip,o);
+ if(!z||z.flip!==flip)z=el._brett={flip,st,t:0,gl,sel:o.sel};
+ const w=z.wurf&&t-z.wurf.t<250?z.wurf:null;z.wurf=null;
+ if(z.st!==st){const L=z.lauf=brettWechsel(z.st,st),f=t-z.t<230?.55:1;L.t=t;L.d=0;for(const m of L.zug){if(w&&m.von===w.von)m.w=w;m.dauer=m.w?120:f*(L.zug.length>2?300:195+15*m.d);L.d=Math.max(L.d,m.dauer);}L.treff=L.zug.some(m=>m.w)?20:L.d*.45;z.st=st;z.t=t;}
+ else if(w)z.lauf={t,d:200,treff:0,weg:[],neu:[],zug:[{von:w.von,nach:w.von,d:0,w,dauer:200}]};
+ const L=z.lauf&&t-z.lauf.t<z.lauf.d+260?z.lauf:z.lauf=null;
+ if(gl!==z.gl){z.gl=gl;z.glt=t+(L?L.d*.8-(t-L.t):0);}
+ const sel=o.sel&&o.sel!==z.sel;z.sel=o.sel;
+ if(!RM.matches){const pc=s=>el.querySelector(`[data-sq="${s}"] .pc`),geist=(s,ch)=>{const q=el.querySelector(`[data-sq="${s}"]`);q.insertAdjacentHTML('beforeend',pieceSvg(ch));q.lastChild.classList.add('geist');return q.lastChild;};
+  const lauf=(e,kf,ab,delay,duration,easing,weg)=>{if(!e)return;const a=e.animate(kf,{delay,duration,easing,fill:'both'});a.currentTime=Math.max(0,t-ab);a.onfinish=()=>{if(weg)e.remove();else{a.cancel();e.style.zIndex='';}};};
+  if(L){for(const m of L.zug){const e=m.als?geist(m.nach,m.als):pc(m.nach);if(!e)continue;const[x,y]=sqXY(m.nach,flip),[u,v]=m.w?[m.w.x,m.w.y]:sqXY(m.von,flip),end=o.sel===m.nach?1.06:1,hub=1.05+.02*Math.min(m.d,4),schlag=L.weg.length&&L.zug.length<3;e.style.zIndex=7;
+    lauf(e,{translate:[`${(u-x)*100}% ${(v-y)*100}%`,'0% 0%']},L.t,0,m.dauer,'cubic-bezier(.25,.6,.2,1)',!!m.als);
+    lauf(e,m.w?[{scale:m.w.s},{scale:.96,offset:.7},{scale:end}]:[{scale:1},{scale:hub,offset:.35},{scale:schlag?.93:.98,offset:.8},{scale:end}],L.t,0,m.dauer+(m.w||schlag?60:20),'ease-in-out',!!m.als);
+    if(m.als)lauf(pc(m.nach),[{scale:.4,opacity:0},{scale:1.18,opacity:1,offset:.6},{scale:1,opacity:1}],L.t,m.dauer*.85,220,'ease-out');}
+   for(const x of L.weg)lauf(geist(x.s,x.ch),{scale:[1,.5],opacity:[1,0]},L.t,L.treff,150,'ease-out',true);
+   for(const x of L.neu)lauf(pc(x.s),{scale:[.5,1],opacity:[0,1]},L.t,30,170,'ease-out');}
+  if(sel&&!(L&&L.zug.some(m=>m.nach===o.sel)))lauf(pc(o.sel),{scale:[1,1.14,1.06]},t,0,150,'ease-out');
+  if(gl&&z.glt&&t-z.glt<260)lauf(el.querySelector('.glyph'),{scale:[0,1.25,1]},Math.min(t,z.glt),Math.max(0,z.glt-t),240,'ease-out');}
+ if(Hand.d&&Hand.d.g&&Hand.d.bd===el)Hand.zeige();}
+/* Unerlaubter Zug, während der König im Schach steht: Sein Feld blinkt kurz auf. */
+function schachAlarm(el){const k=el.querySelector('.sq.chk');if(k&&!RM.matches)k.animate({filter:['none','brightness(1.7)','none']},{duration:260,iterations:2});}
+/* Eine Figur in der Hand: nimm() beim Drücken, zieh() beim Bewegen, los() beim Loslassen (liefert {von,nach} oder null bei einem bloßen Tipp).
+   Beim nächsten setzeBrett() gleitet sie von der Stelle, an der sie losgelassen wurde, aufs Zielfeld oder zurück. */
+const Hand={d:null,
+ nimm(bd,von,ch,e,flip){this.weg();this.d={bd,von,ch,flip,x:e.clientX,y:e.clientY,tipp:e.pointerType==='touch',g:null,ziel:null};},
+ zieh(e){const d=this.d;if(!d)return;if(!d.g){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<(d.tipp?7:4))return;const r=d.bd.getBoundingClientRect(),[x,y]=sqXY(d.von,d.flip);d.w=r.width/8;d.s=d.tipp?1.55:1.14;d.hoch=d.tipp?d.w*.75:0;
+   const g=d.g=document.createElement('div');g.className='dragp';g.innerHTML=pieceSvg(d.ch);g.style.width=g.style.height=d.w+'px';document.body.appendChild(g);document.documentElement.classList.add('greift');const p=g.firstChild;p.style.scale=d.s;
+   if(!RM.matches)p.animate({translate:[`${r.left+x*d.w-e.clientX}px ${r.top+y*d.w-e.clientY+d.hoch}px`,'0px 0px'],scale:[1.06,d.s]},{duration:110,easing:'ease-out'});}
+  d.g.style.transform=`translate(${e.clientX-d.w/2}px,${e.clientY-d.w/2-d.hoch}px)`;d.ziel=this.feld(e);this.zeige();},
+ feld(e){const d=this.d,r=d.bd.getBoundingClientRect(),f=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);return f<0||y<0||f>7||y>7?null:'abcdefgh'[d.flip?7-f:f]+(d.flip?y+1:8-y);},
+ zeige(){const d=this.d,e=d.bd.querySelector(`[data-sq="${d.von}"] .pc`),a=d.bd.querySelector('.sq.ziel'),n=d.ziel&&d.bd.querySelector(`[data-sq="${d.ziel}"]`);if(e)e.style.visibility='hidden';if(a!==n){if(a)a.classList.remove('ziel','tipp');if(n){n.classList.add('ziel');n.classList.toggle('tipp',d.tipp);}}},
+ los(e){const d=this.d;if(!d)return null;if(!d.g){this.d=null;return null;}const r=d.bd.getBoundingClientRect(),nach=this.feld(e);if(d.bd._brett)d.bd._brett.wurf={von:d.von,x:(e.clientX-r.left)/d.w,y:(e.clientY-d.hoch-r.top)/d.w,s:d.s,t:performance.now()};this.weg();return{von:d.von,nach:nach===d.von?null:nach};},
+ weg(){const d=this.d;this.d=null;if(!d||!d.g)return;d.g.remove();document.documentElement.classList.remove('greift');const e=d.bd.querySelector(`[data-sq="${d.von}"] .pc`),z=d.bd.querySelector('.sq.ziel');if(e)e.style.visibility='';if(z)z.classList.remove('ziel','tipp');}
+};
+
 /* ---------- Zug-Code für den Coach ----------
    Eine Partie als kurzer Text aus Kleinbuchstaben, Ziffern und Bindestrichen, damit sie hinter das # einer Adresse passt:
    zug-<Halbzug>-<w|b|x><Wertungszahl>-<Züge>[-<Startstellung als Hex>]. Je Halbzug zwei Zeichen: die Nummer des Zugs in der
