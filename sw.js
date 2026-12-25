@@ -1,13 +1,14 @@
-/* Offline-Fähigkeit: App-Dateien zuerst aus dem Netz (damit Updates sofort da sind),
+/* Offline-Fähigkeit: App-Dateien zuerst aus dem Netz, am Zwischenspeicher des Browsers vorbei
+   (GitHub Pages erlaubt ihm sonst 10 Minuten alte Dateien), damit Updates sofort da sind,
    bei fehlender Verbindung aus dem Cache. Die Engine-Dateien sind groß und ändern sich
    selten – die kommen zuerst aus dem Cache.
    Bei jeder Änderung an App-Dateien VERSION hochzählen. */
-const VERSION = 'schach-v7';
+const VERSION = 'schach-v8';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'kern.js', 'coach.js', 'eroeffnungen.js', 'config.js', 'vendor/chess.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
 const ENGINE = /\/vendor\/stockfish\//;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -35,7 +36,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   e.respondWith(
-    fetch(req).then((res) => {
+    fetch(req, { cache: 'no-cache' }).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req).then((hit) => hit || caches.match('index.html')))

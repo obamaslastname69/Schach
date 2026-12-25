@@ -107,7 +107,7 @@ Training und Import; fehlt er, gilt `rapid`, denn Jonathan will nur Schnellschac
   Kennzahl-Kacheln, ruhige Bewegung (nur das Gleiten der Figuren und die Sonne), „weniger Bewegung“ respektieren.
   Neue Farben als Token in `:root`, nicht hart im Code.
 - **Sonnen-Look (vom Nutzer ausgesucht):** eine auffällige Idee – die Sonne –, sonst Ruhe. Figuren flach (zwei Farben und
-  Kontur, kein Verlauf, kein Schatten), höchstens drei Viertel der Feldhöhe, Proportionen wie in klassischen
+  Kontur, kein Verlauf, kein Schatten), gut 80 % der Feldhöhe (kleiner fand er zu klein, feldfüllend zu riesig), Proportionen wie in klassischen
   Schachdiagrammen (Fuß kaum breiter als der Körper), das Pferd ohne Gesicht. Schrift Outfit. `sonne()` in `app.js`
   setzt `--w` (deine Gewinnchance, hebt die Sonne) und `html[data-z]` (`tag`/`nacht`, schaltet über `color-scheme` alle Farben);
   `satz()` schreibt den Satz darunter. In Schritt 1 und bei ausgeschalteter Bewertung bleibt sie neutral und verrät nichts.

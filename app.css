@@ -133,6 +133,7 @@ a.btn[aria-disabled=true]{opacity:.5}
 .sq{transition:background-color .6s}
 .co{position:absolute;font:700 10px/1 Outfit,sans-serif;z-index:1;pointer-events:none}.co.r{left:3px;top:3px}.co.f{right:3px;bottom:3px}
 .sq.l .co{color:var(--kl)}.sq.d .co{color:var(--kd)}
+@media(max-width:520px){.co{font-size:8px}.co.r{left:2px;top:2px}.co.f{right:1.5px;bottom:1.5px}}
 .dot{position:absolute;left:50%;top:50%;width:28%;height:28%;transform:translate(-50%,-50%);border-radius:50%;background:rgb(42 29 77/.36);z-index:3;pointer-events:none}
 .cap{position:absolute;inset:4%;border-radius:50%;border:4px solid rgb(42 29 77/.36);z-index:3;pointer-events:none}
 .glyph{position:absolute;right:-4%;top:-4%;width:42%;height:42%;max-width:30px;max-height:30px;border-radius:50%;background:var(--c);color:#fff;font:800 clamp(9px,1.4vw,13px)/1 Outfit,sans-serif;display:grid;place-items:center;z-index:5;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.35);font-style:normal;letter-spacing:-.04em}.glyph .ic{width:68%;height:68%;stroke-width:2.6}
