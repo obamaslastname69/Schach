@@ -54,6 +54,7 @@ Kein Build-Schritt, kein Framework. GitHub Pages liefert die Dateien direkt aus.
 - **Training** (Ansicht `tr`, Zustand `TR`): `renderTraining()` → `renderBatch()`, `renderReport()`, `renderPz()`.
   `runBatch()` analysiert alle offenen Partien nacheinander (`runFull(depth, g0)`), jede wird sofort gespeichert,
   Verlassen der Ansicht bricht ab. `prepPuzzles()` sucht danach im Hintergrund Rätsel aus eigenen Fehlern.
+  Offene Rätsel füllen den ganzen Bildschirm (`pzVoll()`). Prüft ein Rätsel einen Zug, wartet die Partie-Analyse (`evalPos()`).
   Unter 50 Partien immer als „erste Anzeichen“ kennzeichnen. Vorbild: GrandMind Lite und Chess Explainer (MIT).
 - **Claude fragen:** `claudeAsk()` öffnet `claude.ai/new?q=…` mit fertiger Frage und kopiert sie. Es gehen nur Züge,
   Bewertungen, Wertungszahl und die eigene Notiz mit, keine Spielernamen (Ausnahme: eigener Chess.com-Name im Training).

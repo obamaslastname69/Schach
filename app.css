@@ -301,3 +301,10 @@ a.btn[aria-disabled=true]{opacity:.5}
 @media(max-width:520px){.les article{grid-template-columns:minmax(0,1fr)}.les .bin{max-width:260px}}
 .week{list-style:none;margin:0 0 12px;padding:0}.week li{border-bottom:1px solid var(--line)}.week label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding:11px 0;cursor:pointer}.week input{width:20px;height:20px;padding:0;margin:1px 0 0;accent-color:var(--pri)}.week b{display:block;font-weight:600;font-size:14.5px}.week small{color:var(--mut);font-size:13.5px;line-height:1.45}.week input:checked+span b{color:var(--mut);text-decoration:line-through}
 @media(max-width:480px){.brand span{display:none}.tact{gap:0}.tb{margin-left:4px;padding:6px 10px}.tb.ic{padding:0}}
+/* Rätsel im Vollbild: Brett so groß wie möglich, Text daneben (hochkant darunter) */
+html.pzv{overflow:hidden}
+.pz.voll{position:fixed;inset:0;z-index:70;border:0;border-radius:0;box-shadow:none;background:var(--bg);overflow:auto;display:grid;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.voll #pzBody{--b:min(100dvh - 28px,100vw - 388px);display:grid;grid-template:1fr auto auto 1fr/var(--b) minmax(0,340px);gap:0 28px;justify-content:center;align-content:center}
+.voll #pzBody>*{grid-column:2}.voll #pzBody>.bin{grid-column:1;grid-row:1/-1}.voll .pzh{align-items:start}.voll .pzh h2{font-size:22px;padding-top:9px}
+.voll #pzTxt{font-size:17px;line-height:1.55;margin:0;min-height:0}.voll #pzBtns{margin-top:8px}.voll .glyph{max-width:46px;max-height:46px;font-size:20px}
+@media(max-width:820px),(max-aspect-ratio:1/1){.voll #pzBody{--b:min(100vw - 28px,100dvh - 270px);grid-template:auto/minmax(0,var(--b));align-content:start}.voll #pzBody>*,.voll #pzBody>.bin{grid-column:1;grid-row:auto}.voll #pzTxt{margin-top:14px}}
