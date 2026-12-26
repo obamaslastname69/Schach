@@ -58,6 +58,9 @@ Kein Build-Schritt, kein Framework. GitHub Pages liefert die Dateien direkt aus.
   Verlassen der Ansicht bricht ab. `prepPuzzles()` sucht danach im Hintergrund Rätsel aus eigenen Fehlern.
   Offene Rätsel füllen den ganzen Bildschirm (`pzVoll()`). Prüft ein Rätsel einen Zug, wartet die Partie-Analyse (`evalPos()`).
   Unter 50 Partien immer als „erste Anzeichen“ kennzeichnen. Vorbild: GrandMind Lite und Chess Explainer (MIT).
+- **Pfeile und Kreise** (Rechtsklick, am Handy der Stift): `curDraw()`/`setDraw()` in der Partie (gespeichert), `pzForm()`/`pzSetForm()` im Rätsel
+  (nur solange es offen ist). Gemeinsam: `pen`, `mitForm()`, `formenSvg()`. Linksklick auf ein leeres Feld löscht alle, wie auf Chess.com
+  (`pfeileWeg()`, `pzPfeileWeg()`); nur der Vorschlag der Engine bleibt.
 - **Coach fragen:** `askMove()`/`coachOpen()` öffnen die Coach-Seite mit dem Zug als `zugCode()` hinter dem `#` (nur Züge, Farbe,
   Wertungszahl) und legen denselben Code in die Zwischenablage, falls Claude den Teil nach dem `#` nicht durchreicht.
 - **Claude fragen** (ganze Partie, Training): `claudeAsk()` öffnet `claude.ai/new?q=…` mit fertiger Frage und kopiert sie. Es gehen nur Züge,
