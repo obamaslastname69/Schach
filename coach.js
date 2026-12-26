@@ -164,15 +164,11 @@ function week(R){const d=R.drills;return [
 /* ---------- Rätsel ---------- */
 /* Kandidaten: eigene Fehler, neueste Partien zuerst, erst eine Stellung je Partie, dann die nächste. */
 function candidates(games){const per=games.map(g=>facts(g).errs.filter(x=>x.bf>=25).sort((a,b)=>b.drop-a.drop)),out=[];for(let i=0;i<4;i++)per.forEach(l=>{if(l[i])out.push(l[i]);});return out;}
-/* Aus den besten vier Zügen einer Stellung ein Rätsel machen – oder null, wenn es keine klare Lösung gibt.
+/* Aus den besten Zügen einer Stellung ein Rätsel machen – oder null, wenn es nicht genau einen besten Zug gibt.
+   Der zweitbeste muss mindestens 6 Prozentpunkte Gewinnchance schlechter sein: Dann nennt ihn auch die Stockfish-Ansicht ungenau (ab 5).
    lines: [{e,pv}], Bewertungen aus Sicht von Weiß; played = Zug aus der Partie, der falsch sein muss. */
-function puzzle(fen,lines,played){const w=fen.split(' ')[1]==='w',L=lines.filter(Boolean);if(L.length<2)return null;const v=e=>w?wp(e):100-wp(e),mate=e=>e.m!=null&&(e.m>0)===w,W0=v(L[0].e);
- const mk=(t,ok)=>{const a=ok.map(l=>l.pv[0]);return a.includes(played)?null:{t,a,p:L[0].pv.slice(0,8).join(' '),w:Math.round(W0)};};
- if(mate(L[0].e)){const m=L.filter(l=>mate(l.e));return m.length<=2?mk('mate',m):null;}
- const near=x=>L.filter(l=>v(l.e)>=W0-x);
- if(W0>=75&&near(6).length<=2)return mk('win',near(6));
- if(W0>=25&&W0<=88&&near(8).length<=3&&L.length>near(8).length)return mk('def',near(8));
- return null;}
+function puzzle(fen,lines,played){const w=fen.split(' ')[1]==='w',L=lines.filter(Boolean);if(L.length<2)return null;const v=e=>w?wp(e):100-wp(e),mate=e=>e.m!=null&&(e.m>0)===w,W=v(L[0].e),a=L[0].pv[0];if(a===played)return null;
+ const t=mate(L[0].e)?(mate(L[1].e)?'':'mate'):W-v(L[1].e)<6?'':W>=75?'win':W>=25?'def':'';return t?{t,a:[a],p:L[0].pv.slice(0,8).join(' '),w:Math.round(W),v:2}:null;}
 const BOX=[1,3,7,16,35,90];
 /* Wiederholung: auf Anhieb gelöst → längere Pause, sonst morgen wieder. */
 function grade(r,ok,now){r=r||{b:0,n:0,ok:0};const b=ok?Math.min(r.b+1,BOX.length):0;return{b,n:r.n+1,ok:r.ok+(ok?1:0),t:now,due:now+BOX[Math.max(0,b-1)]*864e5-4*36e5};}

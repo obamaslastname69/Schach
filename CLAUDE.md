@@ -61,6 +61,11 @@ Kein Build-Schritt, kein Framework. GitHub Pages liefert die Dateien direkt aus.
 - **Pfeile und Kreise** (Rechtsklick, am Handy der Stift): `curDraw()`/`setDraw()` in der Partie (gespeichert), `pzForm()`/`pzSetForm()` im Rätsel
   (nur solange es offen ist). Gemeinsam: `pen`, `mitForm()`, `formenSvg()`. Linksklick auf ein leeres Feld löscht alle, wie auf Chess.com
   (`pfeileWeg()`, `pzPfeileWeg()`); nur der Vorschlag der Engine bleibt.
+- **Richtig ist im Rätsel nur der beste Zug** (Wunsch des Nutzers), dazu höchstens ein sofortiges Matt. Darum nimmt `Coach.puzzle()` nur Stellungen, in denen
+  der zweitbeste Zug mindestens 6 Prozentpunkte schlechter ist, geprüft in Tiefe 18 und gleich wie in der Partie-Analyse (`pzGilt()`).
+- **Weiterspielen im Rätsel** (`q.sp`, `spAct()`/`spWeiter()`): ab der gezeigten Stellung gegen den Bot (`BOT`, drei Stärken) oder für beide Seiten,
+  Wahl in `P.wsp`. `botZug()` würfelt unter den besten Zügen von `multi()`; nie `Skill Level`/`UCI_Elo` setzen, das würde die Analyse verfälschen.
+  Die Sonne folgt dabei der Gewinnchance. Der Rätselstand bleibt unberührt.
 - **Coach fragen:** `askMove()`/`coachOpen()` öffnen die Coach-Seite mit dem Zug als `zugCode()` hinter dem `#` (nur Züge, Farbe,
   Wertungszahl) und legen denselben Code in die Zwischenablage, falls Claude den Teil nach dem `#` nicht durchreicht.
 - **Claude fragen** (ganze Partie, Training): `claudeAsk()` öffnet `claude.ai/new?q=…` mit fertiger Frage und kopiert sie. Es gehen nur Züge,
@@ -92,7 +97,7 @@ notes { ply: { th (Gedanke), an (Analyse), tags [], sym ('!','?'…), crit (Wend
 phase 1|2|3, fz { op, mg, eg, why, les [3], task } (Fazit)
 ana { e [Bewertung je Stellung], d, v, s, at } (Engine-Analyse der ganzen Partie; e[i] = { cp|m, b, p, s },
                                               e[i].s = zweitbester Zug, ana.s = Suche nach starken Zügen erledigt)
-pz { ply: { t, a [Züge], p, w, r } }           (Rätsel aus eigenen Fehlern: t = mate|win|def|x (ungeeignet),
+pz { ply: { t, a [bester Zug], v, p, w, r } }  (Rätsel aus eigenen Fehlern: t = mate|win|def|x (ungeeignet),
                                               r = Wiederholung { b, n, ok, t, due }; bei geänderten Zügen löschen)
 cc { w, b }                                   (Genauigkeit laut Chess.com)
 draw { ply: ['Ge2e4','Rd4'] }                 (Pfeile/Kreise, Lichess-Format)

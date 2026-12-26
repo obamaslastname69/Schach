@@ -316,6 +316,7 @@ html.pzv{overflow:hidden}
 .pz.voll{position:fixed;inset:0;z-index:70;border:0;border-radius:0;box-shadow:none;background:var(--sky);--mut:var(--lmut);overflow:auto;display:grid;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
 .voll #pzBody{--b:min(100dvh - 28px,100vw - 388px);display:grid;grid-template:1fr auto auto 1fr/var(--b) minmax(0,340px);gap:0 28px;justify-content:center;align-content:center}
 .voll #pzBody>*{grid-column:2}.voll #pzBody>.bin{grid-column:1;grid-row:1/-1}.voll .pzh{align-items:start}.voll .pzh h2{font-size:22px;padding-top:9px}
+#pzBtns .seg{flex:1 0 100%;margin:0}.seg.zwei{grid-template-columns:repeat(2,minmax(0,1fr))}.spz{min-height:3.1em}
 .pzk{display:flex;align-items:center;gap:8px;flex:none}
 /* Mit der Maus zeichnet der Rechtsklick, den Stift braucht nur der Finger. */
 @media(hover:hover) and (pointer:fine){#pzPen[aria-pressed=false]{display:none}}
