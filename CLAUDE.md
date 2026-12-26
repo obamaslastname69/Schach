@@ -16,7 +16,7 @@ Kein Build-Schritt, kein Framework. GitHub Pages liefert die Dateien direkt aus.
 
 | Datei | Inhalt |
 |---|---|
-| `index.html` | Markup, eingebettete Figuren-SVGs (eigene Zeichnung, `p-wk` … `p-bp`), Leitfaden-Template |
+| `index.html` | Markup, eingebettete Figuren-SVGs (Satz „Maestro“, `p-wk` … `p-bp`, Lizenz in `LIZENZEN.md`), Leitfaden-Template |
 | `app.css` | Alle Styles. Farben nur über die Tokens in `:root` (`light-dark()`), Dark Mode über `html[data-th]` |
 | `app.js` | Die ganze App in einem Block `{ … }` (klassisches Script, kein Modul) |
 | `kern.js` | Gemeinsamer Kern ohne Oberfläche und Zustand: Notation, Bewertung (`classify`, `wp`), Abtausch, `Eng`, Brett zeichnen, `zugCode()`/`zugLesen()`. Wird vor `coach.js` geladen, auch von der Coach-Seite benutzt |
@@ -106,9 +106,10 @@ Training und Import; fehlt er, gilt `rapid`, denn Jonathan will nur Schnellschac
   Emoji/Unicode-Zeichen als Icons (eigene SVGs), keine einseitigen Farbbalken, keine
   Kennzahl-Kacheln, Bewegung nur bei den Figuren (lebendig wie auf großen Schachseiten, überall über `setzeBrett`/`Hand` in `kern.js`) und bei der Sonne, „weniger Bewegung“ respektieren.
   Neue Farben als Token in `:root`, nicht hart im Code.
-- **Sonnen-Look (vom Nutzer ausgesucht):** eine auffällige Idee – die Sonne –, sonst Ruhe. Figuren flach (zwei Farben und
-  Kontur, kein Verlauf, kein Schatten), gut 80 % der Feldhöhe (kleiner fand er zu klein, feldfüllend zu riesig), Proportionen wie in klassischen
-  Schachdiagrammen (Fuß kaum breiter als der Körper), das Pferd ohne Gesicht. Schrift Outfit. `sonne()` in `app.js`
+- **Sonnen-Look (vom Nutzer ausgesucht):** eine auffällige Idee – die Sonne –, sonst Ruhe. Figuren: der fertige Satz
+  „Maestro“ (vom Nutzer aus sechs Sätzen gewählt; eigene Zeichnungen überzeugten ihn nicht, also nicht selbst nachzeichnen).
+  Ohne Weichzeichner einbetten, sonst ruckelt die Bewegung. Größe wie im Original, gut 80 % der Feldhöhe.
+  Farben passend zum Brett über `--fw1` … `--fsl` in `:root` (Tag Elfenbein/Dunkelbraun, Nacht Helllila/Dunkelviolett); ändert sich das Brett, die Figuren mit anpassen. Schrift Outfit. `sonne()` in `app.js`
   setzt `--w` (deine Gewinnchance, hebt die Sonne) und `html[data-z]` (`tag`/`nacht`, schaltet über `color-scheme` alle Farben);
   `satz()` schreibt den Satz darunter. In Schritt 1 und bei ausgeschalteter Bewertung bleibt sie neutral und verrät nichts.
   In Listen steht sie still am Horizont, im Rätsel geht sie beim Lösen auf.

@@ -5,6 +5,8 @@
 /* Szene: Himmel, Boden, Sonne, Brett. Abend = dunkel, Tag = hell */
 --sky:light-dark(#ffd9a1,#574585);--land:light-dark(#f3a75b,#2a1d4d);--sun:light-dark(#fff6dc,#ff7452);--rise:#ff7452;--lmut:light-dark(#4d3546,#cdc0e4);
 --sl:light-dark(#fff0da,#e6d5e4);--sd:light-dark(#dd9a66,#9579ad);--kl:light-dark(#7a4420,#4a3670);--kd:light-dark(#3d1f10,#1d1238);--lm:light-dark(rgb(255 214 70/.6),rgb(255 150 90/.62));--w:50;
+/* Figuren, aus der Farbfamilie des Bretts: w = Weiß, s = Schwarz; 1/2 = Verlauf links/rechts, l = Kontur */
+--fw1:light-dark(#fffaf0,#fffaf4);--fw2:light-dark(#f3d3aa,#ecd6e4);--fwl:light-dark(#3a1a0e,#2f1b52);--fs1:light-dark(#6b3a28,#5a4488);--fs2:light-dark(#2c120b,#221344);--fsl:light-dark(#190804,#100722);
 --ok:#237a4a;--ia:#8a6800;--mi:#b04f0d;--bl:#c22d24;--br:#0b7671;--gd:#2a7a3b;--in:#7a45a6;
 --gr:#2a62b0;--be:#1f7a45;--ex:#46771c;--gu:#686b33;--bo:#80592f;--fo:#5f655f;--ms:#b3365e;
 --tgr:light-dark(#2a62b0,#8fb8f5);--tbe:light-dark(#1b713f,#5fcf8f);--tex:light-dark(#406e19,#a3cf72);--tgu:light-dark(#686b33,#c6c98a);--tbo:light-dark(#80592f,#d9b184);--tfo:light-dark(#5f655f,#a9b1ab);--tms:light-dark(#b3365e,#f78fb0);
